@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="driver.css">
+    <script src="main.js"></script>
+</head>
+<body>
+    <div class="driver-container">
+        <div class="driver-header">
+            <div>
+                <h1>🚗 Driver Dashboard</h1>
+                <p class="welcome-text" id="welcomeText">Welcome back, Driver!</p>
+            </div>
+            <button onclick="logout()" class="logout-btn">Logout</button>
+        </div>
+
+        <div class="driver-content">
+            <div id="userInfo" class="section-card" style="display: none;">
+                <h3>👤 My Information</h3>
+                <div id="userDetails" class="info-box"></div>
+            </div>
+
+            <div class="section-card">
+                <h3>📍 My Assigned Route</h3>
+                <div id="routeInfo" class="info-box">
+                    <p>Loading route information...</p>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h3>🚌 Bus Information</h3>
+                <div id="busInfo" class="info-box">
+                    <p>Loading bus information...</p>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h3>📍 Current Location & Status</h3>
+                <div id="currentStatus" class="status-box">
+                    <p>Loading status...</p>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h3>🎯 Update Bus Location</h3>
+                <div class="form-group">
+                    <label>Current Stop</label>
+                    <select id="currentStop" class="stop-select">
+                        <option value="">Select current stop...</option>
+                    </select>
+                </div>
+                <button onclick="updateLocation()" class="action-btn">Update Location</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+// Check authentication on page load
+window.addEventListener('DOMContentLoaded', function() {
+    const token = getToken();
+    const role = getRole();
+    
+    if (!token) {
+        alert("Please login first");
+        window.location.href = "driver.html";
+        return;
+    }
+    
+    if (role !== "driver") {
+        alert("Access denied. Driver privileges required.");
+        window.location.href = "driver.html";
+        return;
+    }
+    
+    // Verify session first
+    verifySession().then(isValid => {
+        if (!isValid) {
+            alert("Session expired. Please login again.");
+            window.location.href = "driver.html";
+            return;
+        }
+        
+        // Load data after session verification
+        loadUserInfo();
+        loadDriverData();
+        setInterval(loadDriverData, 5000); // Refresh every 5 seconds
+    });
+});
+
+async function loadUserInfo() {
+    try {
+        const userId = getUserId();
+        const userInfo = await api(`/drivers/${userId}`);
+        
+        if (userInfo) {
+            document.getElementById("welcomeText").textContent = 
+                `Welcome back, ${userInfo.name || userInfo.email || 'Driver'}!`;
+            
+            document.getElementById("userDetails").innerHTML = `
+                <div class="info-item">
+                    <strong>Name:</strong> ${userInfo.name || 'N/A'}
+                </div>
+                <div class="info-item">
+                    <strong>Email:</strong> ${userInfo.email || 'N/A'}
+                </div>
+                <div class="info-item">
+                    <strong>Driver ID:</strong> ${userInfo._id || userInfo.id || userId}
+                </div>
+            `;
+            document.getElementById("userInfo").style.display = 'block';
+        }
+    } catch (error) {
+        console.log("User info not available");
+    }
+}
+
+async function loadDriverData() {
+    try {
+        const userId = getUserId();
+        
+        // Load driver's assigned route and bus
+        const driverData = await api(`/drivers/${userId}`);
+        
+        // Get route from bus object if available
+        let route = null;
+        if (driverData.bus && driverData.bus.routeId) {
+            route = driverData.bus.routeId;
+        } else if (driverData.routeId) {
+            route = driverData.routeId;
+        }
+        
+        if (route) {
+            // Display route information
+            document.getElementById("routeInfo").innerHTML = `
+                <div class="info-item">
+                    <strong>Route Name:</strong> ${route.routeName || 'N/A'}
+                </div>
+                <div class="info-item">
+                    <strong>Route ID:</strong> ${route._id || route.id || 'N/A'}
+                </div>
+                <div class="info-item">
+                    <strong>Stops:</strong> ${(route.stops || []).join(", ") || "No stops"}
+                </div>
+            `;
+            
+            // Populate stop selector
+            const stopSelect = document.getElementById("currentStop");
+            stopSelect.innerHTML = '<option value="">Select current stop...</option>';
+            if (route.stops && route.stops.length > 0) {
+                route.stops.forEach(stop => {
+                    const option = document.createElement('option');
+                    option.value = stop;
+                    option.textContent = stop;
+                    stopSelect.appendChild(option);
+                });
+            }
+        } else {
+            document.getElementById("routeInfo").innerHTML = 
+                '<p class="no-data">No route assigned yet. Please contact administrator.</p>';
+        }
+        
+        // Load bus information if assigned
+        const bus = driverData.bus || (driverData.busId ? await api(`/buses/${driverData.busId}`) : null);
+        
+        if (bus) {
+            document.getElementById("busInfo").innerHTML = `
+                <div class="info-item">
+                    <strong>Bus Number:</strong> ${bus.busNumber || 'N/A'}
+                </div>
+                <div class="info-item">
+                    <strong>Bus ID:</strong> ${bus._id || bus.id || driverData.busId}
+                </div>
+                <div class="info-item">
+                    <strong>Capacity:</strong> ${bus.capacity || 'N/A'} passengers
+                </div>
+                <div class="info-item">
+                    <strong>Current Stop Index:</strong> ${bus.currentStopIndex !== undefined ? bus.currentStopIndex : 'N/A'}
+                </div>
+            `;
+        } else {
+            document.getElementById("busInfo").innerHTML = 
+                '<p class="no-data">No bus assigned yet. Please contact administrator.</p>';
+        }
+        
+        // Load current status
+        const busId = driverData.busId || (bus ? bus._id || bus.id : null);
+        if (busId) {
+            try {
+                const status = await api(`/buses/${busId}/status`);
+                document.getElementById("currentStatus").innerHTML = `
+                    <div class="status-item">
+                        <strong>Current Stop:</strong> <span style="color: #f5576c; font-weight: 600;">${status.currentStop || 'Not set'}</span>
+                    </div>
+                    <div class="status-item">
+                        <strong>Next Stop:</strong> ${status.nextStop || 'Last Stop'}
+                    </div>
+                    <div class="status-item">
+                        <strong>Last Updated:</strong> ${new Date().toLocaleTimeString()}
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById("currentStatus").innerHTML = 
+                    '<p class="no-data">Status not available</p>';
+            }
+        }
+        
+    } catch (error) {
+        console.error("Error loading driver data:", error);
+        document.getElementById("routeInfo").innerHTML = 
+            '<p class="error-msg">Error loading data. Please try again.</p>';
+    }
+}
+
+async function updateLocation() {
+    const currentStop = document.getElementById("currentStop").value;
+    const userId = getUserId();
+    
+    if (!currentStop) {
+        alert("Please select a current stop");
+        return;
+    }
+    
+    try {
+        const driverData = await api(`/drivers/${userId}`);
+        const busId = driverData.busId || (driverData.bus ? driverData.bus._id || driverData.bus.id : null);
+        
+        if (!busId) {
+            alert("No bus assigned. Please contact administrator.");
+            return;
+        }
+        
+        await api(`/buses/${busId}/location`, "PUT", { currentStop });
+        alert("Location updated successfully!");
+        loadDriverData();
+    } catch (error) {
+        alert("Error updating location: " + (error.message || "Unknown error"));
+    }
+}
+</script>
+
+</body>
+</html>
+

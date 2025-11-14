@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Sign Up - Bus Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="main.js"></script>
+</head>
+<body>
+    <div class="background-animation"></div>
+    
+    <div class="container">
+        <div class="logo-section">
+            <div class="bus-icon">🎓</div>
+            <h1>Student Portal</h1>
+            <p class="subtitle">Create your student account</p>
+        </div>
+
+        <div class="login-form">
+            <h2>Student Sign Up</h2>
+            <p class="form-subtitle">Register as a student</p>
+
+            <div class="input-group">
+                <input id="name" type="text" placeholder="Full Name" required>
+            </div>
+
+            <div class="input-group">
+                <input id="email" type="email" placeholder="Email address" required>
+            </div>
+
+            <div class="input-group">
+                <input id="password" type="password" placeholder="Password" required>
+            </div>
+
+            <div class="input-group">
+                <input id="confirmPassword" type="password" placeholder="Confirm Password" required>
+            </div>
+
+            <button onclick="signup()" class="login-btn">
+                <span>Sign Up</span>
+                <span class="btn-arrow">→</span>
+            </button>
+
+            <div class="signup-link">
+                <p>Already have an account? <a href="student-login.html">Login here</a></p>
+            </div>
+
+            <div class="access-options">
+                <p class="options-title">Other Access</p>
+                <div class="option-buttons">
+                    <a href="admin-signup.html" class="option-btn driver-btn">
+                        <span class="option-icon">👨‍💼</span>
+                        <span class="option-text">Admin Sign Up</span>
+                    </a>
+                    <a href="driver-signup.html" class="option-btn driver-btn">
+                        <span class="option-icon">🚗</span>
+                        <span class="option-text">Driver Sign Up</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+async function signup() {
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    if (!name || !email || !password || !confirmPassword) {
+        alert("Please fill in all fields");
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        alert("Passwords do not match");
+        return;
+    }
+
+    if (password.length < 6) {
+        alert("Password must be at least 6 characters long");
+        return;
+    }
+
+    const signupBtn = document.querySelector('.login-btn');
+    const originalText = signupBtn.innerHTML;
+    signupBtn.innerHTML = '<span>Creating account...</span>';
+    signupBtn.disabled = true;
+
+    try {
+        const res = await fetch(API + "/auth/register", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                name,
+                email,
+                password,
+                role: "student"
+            })
+        });
+
+        const data = await res.json();
+
+        if (data.error) {
+            alert(data.error || "Sign up failed. Please try again.");
+            signupBtn.innerHTML = originalText;
+            signupBtn.disabled = false;
+            return;
+        }
+
+        if (data.success) {
+            signupBtn.innerHTML = '<span>✓ Account created! Redirecting...</span>';
+            
+            setTimeout(() => {
+                alert("Account created successfully! Please login.");
+                window.location.href = "student-login.html";
+            }, 1000);
+        } else {
+            alert("Sign up failed. Please try again.");
+            signupBtn.innerHTML = originalText;
+            signupBtn.disabled = false;
+        }
+
+    } catch (error) {
+        alert("Network error. Please check your connection and try again.");
+        signupBtn.innerHTML = originalText;
+        signupBtn.disabled = false;
+    }
+}
+</script>
+
+</body>
+</html>
+

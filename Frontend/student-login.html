@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login - Bus Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="main.js"></script>
+</head>
+<body>
+    <div class="background-animation"></div>
+    
+    <div class="container">
+        <div class="logo-section">
+            <div class="bus-icon">🎓</div>
+            <h1>Student Portal</h1>
+            <p class="subtitle">Login to track your bus</p>
+        </div>
+
+        <div class="login-form">
+            <h2>Student Login</h2>
+            <p class="form-subtitle">Sign in to continue</p>
+
+            <div class="input-group">
+                <input id="email" type="email" placeholder="Email address" required>
+            </div>
+
+            <div class="input-group">
+                <input id="password" type="password" placeholder="Password" required>
+            </div>
+
+            <button onclick="studentLogin()" class="login-btn">
+                <span>Login</span>
+                <span class="btn-arrow">→</span>
+            </button>
+
+            <div class="signup-link">
+                <p>Don't have an account? <a href="student-signup.html">Sign up here</a></p>
+            </div>
+
+            <div class="access-options">
+                <p class="options-title">Other Access</p>
+                <div class="option-buttons">
+                    <a href="index.html" class="option-btn driver-btn">
+                        <span class="option-icon">👨‍💼</span>
+                        <span class="option-text">Admin Login</span>
+                    </a>
+                    <a href="driver.html" class="option-btn driver-btn">
+                        <span class="option-icon">🚗</span>
+                        <span class="option-text">Driver Login</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+async function studentLogin() {
+    let email = document.getElementById("email").value;
+    let password = document.getElementById("password").value;
+
+    if (!email || !password) {
+        alert("Please enter both email and password");
+        return;
+    }
+
+    const loginBtn = document.querySelector('.login-btn');
+    const originalText = loginBtn.innerHTML;
+    loginBtn.innerHTML = '<span>Logging in...</span>';
+    loginBtn.disabled = true;
+
+    try {
+        const res = await fetch(API + "/auth/login", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({email, password})
+        });
+
+        const data = await res.json();
+
+        if (!data.token) {
+            alert(data.error || "Login failed. Please check your credentials.");
+            loginBtn.innerHTML = originalText;
+            loginBtn.disabled = false;
+            return;
+        }
+
+        // Check if user is a student
+        if (data.role !== "student") {
+            alert("Access denied. Student account required.");
+            loginBtn.innerHTML = originalText;
+            loginBtn.disabled = false;
+            return;
+        }
+
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("role", data.role);
+        localStorage.setItem("userId", data.id);
+
+        loginBtn.innerHTML = '<span>✓ Success! Redirecting...</span>';
+        
+        setTimeout(() => {
+            window.location.href = "student.html";
+        }, 500);
+
+    } catch (error) {
+        alert("Network error. Please check your connection and try again.");
+        loginBtn.innerHTML = originalText;
+        loginBtn.disabled = false;
+    }
+}
+</script>
+
+</body>
+</html>
+

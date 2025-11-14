@@ -1,0 +1,196 @@
+/* Driver Dashboard Styles */
+
+body {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    min-height: 100vh;
+    padding: 20px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.driver-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+}
+
+.driver-header {
+    background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+    color: white;
+    padding: 25px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.driver-header > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.driver-header h1 {
+    margin: 0;
+    font-size: 1.8em;
+    font-weight: 600;
+}
+
+.welcome-text {
+    margin: 0;
+    font-size: 0.9em;
+    opacity: 0.9;
+    font-weight: 400;
+}
+
+.logout-btn {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 2px solid white;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    font-family: inherit;
+}
+
+.logout-btn:hover {
+    background: white;
+    color: #f5576c;
+    transform: translateY(-2px);
+}
+
+.driver-content {
+    padding: 30px;
+}
+
+.section-card {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 20px;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.section-card h3 {
+    margin: 0 0 20px 0;
+    color: #333;
+    font-size: 1.3em;
+    border-bottom: 2px solid #f5576c;
+    padding-bottom: 10px;
+}
+
+.info-box, .status-box {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    border-left: 4px solid #f5576c;
+}
+
+.info-item, .status-item {
+    margin-bottom: 12px;
+    padding: 8px 0;
+    color: #555;
+    font-size: 1em;
+}
+
+.info-item:last-child, .status-item:last-child {
+    margin-bottom: 0;
+}
+
+.info-item strong, .status-item strong {
+    color: #333;
+    margin-right: 8px;
+}
+
+.no-data {
+    text-align: center;
+    color: #999;
+    padding: 20px;
+    font-style: italic;
+}
+
+.error-msg {
+    text-align: center;
+    color: #dc3545;
+    padding: 20px;
+    background: #ffe6e6;
+    border-radius: 8px;
+    border: 1px solid #ffcccc;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #555;
+    font-weight: 500;
+    font-size: 0.95em;
+}
+
+.stop-select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 1em;
+    font-family: inherit;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.stop-select:focus {
+    outline: none;
+    border-color: #f5576c;
+    box-shadow: 0 0 0 4px rgba(245, 87, 108, 0.1);
+}
+
+.action-btn {
+    background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 8px;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(245, 87, 108, 0.3);
+    font-family: inherit;
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(245, 87, 108, 0.4);
+}
+
+.action-btn:active {
+    transform: translateY(0);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .driver-header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+
+    .driver-content {
+        padding: 20px 15px;
+    }
+
+    .section-card {
+        padding: 20px;
+    }
+}
+body {
+    overflow-y: scroll;
+}
+

@@ -1,0 +1,277 @@
+/* Student Dashboard Extra Styles */
+
+body {
+    background: linear-gradient(135deg, #a8e6cf 0%, #88d8a3 100%);
+    min-height: 100vh;
+    padding: 20px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.student-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+}
+
+.student-header {
+    background: linear-gradient(135deg, #00aa55 0%, #88d8a3 100%);
+    color: white;
+    padding: 25px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.student-header > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.student-header h1 {
+    margin: 0;
+    font-size: 1.8em;
+    font-weight: 600;
+}
+
+.welcome-text {
+    margin: 0;
+    font-size: 0.9em;
+    opacity: 0.9;
+    font-weight: 400;
+}
+
+.logout-btn {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 2px solid white;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    font-family: inherit;
+}
+
+.logout-btn:hover {
+    background: white;
+    color: #00aa55;
+    transform: translateY(-2px);
+}
+
+.student-content {
+    padding: 30px;
+}
+
+.section-card {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 20px;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.section-card h3 {
+    margin: 0 0 20px 0;
+    color: #333;
+    font-size: 1.3em;
+    border-bottom: 2px solid #00aa55;
+    padding-bottom: 10px;
+}
+
+.info-box {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    border-left: 4px solid #00aa55;
+}
+
+.info-item, .status-item {
+    margin-bottom: 12px;
+    padding: 8px 0;
+    color: #555;
+    font-size: 1em;
+}
+
+.info-item:last-child, .status-item:last-child {
+    margin-bottom: 0;
+}
+
+.info-item strong, .status-item strong {
+    color: #333;
+    margin-right: 8px;
+}
+
+.info-header h3 {
+    margin: 0 0 15px 0;
+    color: #00aa55;
+    font-size: 1.2em;
+}
+
+.info-content {
+    color: #555;
+}
+
+.highlight {
+    color: #00aa55;
+    font-weight: 600;
+}
+
+.container {
+    max-width: 700px;
+}
+
+h2 {
+    color: #00aa55;
+    margin-bottom: 20px;
+}
+
+#routeBox, #statusBox {
+    margin-top: 20px;
+}
+
+#routeBox .card {
+    background: linear-gradient(135deg, #f0fff4 0%, #ffffff 100%);
+    border-left: 4px solid #00aa55;
+    padding: 20px;
+    margin-top: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 170, 85, 0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+#routeBox .card:hover {
+    transform: translateX(5px);
+    box-shadow: 0 4px 12px rgba(0, 170, 85, 0.2);
+}
+
+#statusBox .card {
+    background: linear-gradient(135deg, #fff8f0 0%, #ffffff 100%);
+    border-left: 4px solid #ff8800;
+    padding: 20px;
+    margin-top: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(255, 136, 0, 0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+    animation: pulse 2s infinite;
+}
+
+#statusBox .card:hover {
+    transform: translateX(5px);
+    box-shadow: 0 4px 12px rgba(255, 136, 0, 0.2);
+}
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 2px 8px rgba(255, 136, 0, 0.1);
+    }
+    50% {
+        box-shadow: 0 2px 12px rgba(255, 136, 0, 0.3);
+    }
+}
+
+#routeBox .card b, #statusBox .card b {
+    color: #333;
+    font-size: 1.2em;
+    display: block;
+    margin-bottom: 12px;
+}
+
+#statusBox .card b {
+    color: #ff8800;
+}
+
+#routeBox .card b:first-child {
+    color: #00aa55;
+    font-size: 1.3em;
+    margin-bottom: 15px;
+}
+
+ol {
+    margin: 15px 0;
+    padding-left: 25px;
+}
+
+ol li {
+    padding: 8px 0;
+    color: #555;
+    font-size: 1.05em;
+    transition: color 0.2s, transform 0.2s;
+}
+
+ol li:hover {
+    color: #00aa55;
+    transform: translateX(5px);
+}
+
+ol li::marker {
+    color: #00aa55;
+    font-weight: bold;
+}
+
+/* Live Status Styling */
+#statusBox .card br {
+    line-height: 1.8;
+}
+
+#statusBox .card {
+    font-size: 1.05em;
+}
+
+#statusBox .card b + br + * {
+    margin-top: 10px;
+    display: block;
+}
+
+/* Logout button styling */
+button[onclick="logout()"] {
+    background: #dc3545;
+    float: right;
+    width: auto;
+    padding: 8px 20px;
+    margin-bottom: 20px;
+}
+
+button[onclick="logout()"]:hover {
+    background: #c82333;
+}
+
+/* Live indicator animation */
+.live-indicator {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    background: #00e676;
+    border-radius: 50%;
+    margin-right: 6px;
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    0%, 100% { 
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% { 
+        opacity: 0.3;
+        transform: scale(0.8);
+    }
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+    #routeBox .card, #statusBox .card {
+        padding: 15px;
+    }
+    
+    ol {
+        padding-left: 20px;
+    }
+}
+body {
+    overflow-y: scroll;
+}

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="admin.css">
+    <script src="main.js"></script>
+</head>
+<body>
+
+<div class="admin-container">
+
+    <!-- Header -->
+    <div class="admin-header">
+        <div>
+            <h1>🚌 Admin Dashboard</h1>
+            <p class="welcome-text">Welcome back, Admin!</p>
+        </div>
+        <button onclick="logout()" class="logout-btn">Logout</button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="admin-tabs">
+        <button class="tab-btn active" onclick="showTab('dashboard')">Dashboard</button>
+        <button class="tab-btn" onclick="showTab('routes')">Routes & Stops</button>
+        <button class="tab-btn" onclick="showTab('buses')">Buses</button>
+        <button class="tab-btn" onclick="showTab('view')">View All</button>
+        <button class="tab-btn" onclick="showTab('simulation')">Simulation</button>
+    </div>
+
+    <!-- Dashboard Tab -->
+    <div id="dashboard-tab" class="tab-content active">
+        <div class="dashboard-grid">
+            <div class="dashboard-card">
+                <div class="card-icon">📍</div>
+                <h3>Manage Routes</h3>
+                <p>Create routes and add stops</p>
+                <button class="card-action-btn" onclick="showTab('routes')">Go →</button>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-icon">🚌</div>
+                <h3>Manage Buses</h3>
+                <p>Add buses & update fleet</p>
+                <button class="card-action-btn" onclick="showTab('buses')">Go →</button>
+            </div>
+
+            <div class="dashboard-card stats-card">
+                <div class="card-icon">📈</div>
+                <h3>Quick Stats</h3>
+                <div id="quickStats">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Routes Tab -->
+    <div id="routes-tab" class="tab-content">
+        
+        <div class="section-card">
+            <h3>📍 Create New Route</h3>
+
+            <div class="form-group">
+                <label>Route Name</label>
+                <input id="routeName" placeholder="e.g., Route A">
+            </div>
+
+            <div class="form-group">
+                <label>Stops (comma-separated)</label>
+                <textarea id="stops" placeholder="Stop 1, Stop 2, Stop 3"></textarea>
+            </div>
+
+            <button onclick="createRoute()" class="action-btn">Create Route</button>
+        </div>
+
+        <div class="section-card">
+            <h3>➕ Add Stop to Existing Route</h3>
+
+            <div class="form-group">
+                <label>Route ID </label>
+                <select id="routeIdForStop">
+    <option value="">-- Select Route --</option>
+</select>
+
+            </div>
+
+            <div class="form-group">
+                <label>New Stop Name</label>
+                <input id="newStopName" placeholder="e.g., Bheemaram">
+            </div>
+
+            <button onclick="addStop()" class="action-btn">Add Stop</button>
+        </div>
+
+    </div>
+
+    <!-- Buses Tab -->
+    <div id="buses-tab" class="tab-content">
+        <div class="section-card">
+            <h3>🚌 Add Bus</h3>
+
+            <div class="form-group">
+                <label>Bus Number</label>
+                <input id="busNumber" placeholder="e.g., BUS-101">
+            </div>
+
+            <div class="form-group">
+                <label>Capacity</label>
+                <input id="capacity" type="number" placeholder="40">
+            </div>
+
+            <button onclick="createBus()" class="action-btn">Add Bus</button>
+        </div>
+    </div>
+
+    <!-- View All Tab -->
+    <div id="view-tab" class="tab-content">
+        <button onclick="loadData()" class="refresh-btn">🔄 Refresh</button>
+        <div id="data"></div>
+    </div>
+
+    <!-- Simulation Tab -->
+    <div id="simulation-tab" class="tab-content">
+        <div class="section-card">
+            <h3>▶️ Start Simulation</h3>
+
+            <div class="form-group">
+                <label>Route ID</label>
+                <input id="simRoute" placeholder="Enter Route ID">
+            </div>
+
+            <button onclick="startSim()" class="action-btn simulation-btn">Start Simulation</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+/* ---------------- PAGE VALIDATION ---------------- */
+window.addEventListener("DOMContentLoaded", () => {
+    if (!getToken()) {
+        alert("Please login first");
+        window.location.href = "index.html";
+    }
+    loadQuickStats();
+});
+async function loadRouteDropdown() {
+    let routes = await api("/routes");
+    const dropdown = document.getElementById("routeIdForStop");
+    dropdown.innerHTML = `<option value="">-- Select Route --</option>`; 
+
+    routes.forEach(r => {
+        dropdown.innerHTML += `<option value="${r._id}">${r.routeName}</option>`;
+    });
+}
+
+
+/* ---------------- SHOW TABS ---------------- */
+function showTab(tabName) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+    document.getElementById(tabName + "-tab").classList.add("active");
+
+    document.querySelector(`.tab-btn[onclick*="${tabName}"]`).classList.add("active");
+
+    if (tabName === "view") loadData();
+    if (tabName === "dashboard") loadQuickStats();
+    if (tabName === "routes") loadRouteDropdown();
+
+}
+
+/* ---------------- LOAD DASHBOARD STATS ---------------- */
+async function loadQuickStats() {
+    let routes = await api("/routes");
+    let buses = await api("/buses");
+
+    document.getElementById("quickStats").innerHTML = `
+        <p><b>${routes.length}</b> Routes</p>
+        <p><b>${buses.length}</b> Buses</p>
+        <p><b>${routes.reduce((a, r) => a + r.stops.length, 0)}</b> Stops</p>
+    `;
+}
+
+/* ---------------- CREATE ROUTE ---------------- */
+async function createRoute() {
+    const routeName = document.getElementById("routeName").value;
+    const stops = document.getElementById("stops").value.split(",").map(s => s.trim());
+
+    if (!routeName || stops.length === 0) {
+        alert("Enter route name and stops");
+        return;
+    }
+
+    await api("/routes", "POST", { routeName, stops });
+    alert("Route Created!");
+    document.getElementById("routeName").value = "";
+    document.getElementById("stops").value = "";
+    loadData();
+}
+
+/* ---------------- ADD STOP TO ROUTE ---------------- */
+async function addStop() {
+    const routeId = document.getElementById("routeIdForStop").value;
+    const stopName = document.getElementById("newStopName").value;
+
+    if (!routeId || !stopName) {
+        alert("Enter Route ID & Stop Name");
+        return;
+    }
+
+    let res = await api(`/routes/${routeId}/addStop`, "PUT", { stopName });
+
+    if (res.error) {
+        alert("Error: " + res.error);
+        return;
+    }
+
+    alert("Stop Added!");
+    document.getElementById("newStopName").value = "";
+    loadData();
+}
+
+/* ---------------- CREATE BUS ---------------- */
+async function createBus() {
+    const busNumber = document.getElementById("busNumber").value;
+    const capacity = parseInt(document.getElementById("capacity").value);
+
+    if (!busNumber || !capacity) {
+        alert("Enter bus number & capacity");
+        return;
+    }
+
+    await api("/buses", "POST", { busNumber, capacity });
+    alert("Bus Added!");
+    document.getElementById("busNumber").value = "";
+    document.getElementById("capacity").value = "";
+    loadData();
+}
+
+/* ---------------- START SIMULATION ---------------- */
+async function startSim() {
+    const routeId = document.getElementById("simRoute").value;
+
+    if (!routeId) {
+        alert("Enter Route ID");
+        return;
+    }
+
+    await api("/admin/simulate/start", "POST", { routeId });
+    alert("Simulation Started!");
+}
+
+/* ---------------- LOAD ALL DATA ---------------- */
+async function loadData() {
+    let routes = await api("/routes");
+    let buses = await api("/buses");
+
+    const box = document.getElementById("data");
+    box.innerHTML = "";
+
+    box.innerHTML += "<h2>📍 Routes</h2>";
+    routes.forEach(r => {
+        box.innerHTML += `
+            <div class="data-card">
+                <b>${r.routeName}</b><br>
+                ID: ${r._id}<br>
+                Stops: ${r.stops.join(", ")}
+            </div>`;
+    });
+
+    box.innerHTML += "<h2>🚌 Buses</h2>";
+    buses.forEach(b => {
+        box.innerHTML += `
+            <div class="data-card">
+                <b>${b.busNumber}</b><br>
+                ID: ${b._id}<br>
+                Capacity: ${b.capacity}
+            </div>`;
+    });
+}
+
+</script>
+
+</body>
+</html>

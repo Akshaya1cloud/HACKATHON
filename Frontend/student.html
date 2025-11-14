@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="student.css">
+
+    <script src="main.js"></script>
+</head>
+<body>
+
+<div class="student-container">
+    <div class="student-header">
+        <div>
+            <h1>🎓 Student Dashboard</h1>
+            <p class="welcome-text" id="welcomeText">Welcome back, Student!</p>
+        </div>
+        <button onclick="logout()" class="logout-btn">Logout</button>
+    </div>
+
+    <div class="student-content">
+        <div id="userInfo" class="section-card" style="display: none;">
+            <h3>👤 My Information</h3>
+            <div id="userDetails" class="info-box"></div>
+        </div>
+
+        <div id="routeBox"></div>
+        <div id="statusBox"></div>
+    </div>
+</div>
+
+<script>
+// Check authentication on page load
+window.addEventListener('DOMContentLoaded', function() {
+    const token = getToken();
+    const role = getRole();
+    
+    if (!token) {
+        alert("Please login first");
+        window.location.href = "student-login.html";
+        return;
+    }
+    
+    if (role !== "student") {
+        alert("Access denied. Student account required.");
+        window.location.href = "student-login.html";
+        return;
+    }
+    
+    // Verify session first
+    verifySession().then(isValid => {
+        if (!isValid) {
+            alert("Session expired. Please login again.");
+            window.location.href = "student-login.html";
+            return;
+        }
+        
+        // Load data after session verification
+        loadUserInfo();
+        loadRoute();
+    });
+});
+
+async function loadUserInfo() {
+    try {
+        const userId = getUserId();
+        const userInfo = await api(`/students/${userId}`);
+        
+        if (userInfo) {
+            document.getElementById("welcomeText").textContent = 
+                `Welcome back, ${userInfo.name || userInfo.email || 'Student'}!`;
+            
+            document.getElementById("userDetails").innerHTML = `
+                <div class="info-item">
+                    <strong>Name:</strong> ${userInfo.name || 'N/A'}
+                </div>
+                <div class="info-item">
+                    <strong>Email:</strong> ${userInfo.email || 'N/A'}
+                </div>
+                <div class="info-item">
+                    <strong>Student ID:</strong> ${userInfo._id || userInfo.id || userId}
+                </div>
+            `;
+            document.getElementById("userInfo").style.display = 'block';
+        }
+    } catch (error) {
+        console.log("User info not available");
+    }
+}
+
+async function loadRoute() {
+    try {
+        let id = getUserId();
+        
+        // Load student information
+        let studentInfo = null;
+        try {
+            studentInfo = await api(`/students/${id}`);
+        } catch (e) {
+            console.log("Student info not available");
+        }
+        
+        // Load route allocation
+        let alloc = await api("/routes/student/" + id);
+        
+        if (!alloc || !alloc.routeId) {
+            document.getElementById("routeBox").innerHTML = 
+                '<div class="card"><p class="no-data">No route assigned yet. Please contact administrator.</p></div>';
+            return;
+        }
+
+        const route = alloc.routeId;
+        const routeId = route._id || route.id;
+        const assignedStop = alloc.assignedStop || 'Not assigned';
+
+        let html = `<div class='card'>
+            <div class="info-header">
+                <h3>📍 My Route Information</h3>
+            </div>
+            <div class="info-content">
+                <div class="info-item">
+                    <strong>Route Name:</strong> ${route.routeName || 'N/A'}
+                </div>
+                <div class="info-item">
+                    <strong>Route ID:</strong> ${routeId || 'N/A'}
+                </div>
+                <div class="info-item">
+                    <strong>My Assigned Stop:</strong> ${assignedStop}
+                </div>
+                <div class="info-item">
+                    <strong>All Stops on Route:</strong>
+                    <ol style="margin-top: 10px; padding-left: 25px;">
+                        ${(route.stops || []).map(s => `<li>${s}</li>`).join("")}
+                    </ol>
+                </div>
+            </div>
+        </div>`;
+
+        document.getElementById("routeBox").innerHTML = html;
+
+        // Find bus assigned to this route
+        try {
+            const buses = await api("/buses");
+            const bus = buses.find(b => (b.routeId && (b.routeId._id === routeId || b.routeId === routeId || b.routeId.toString() === routeId.toString())));
+            
+            if (bus) {
+                const busId = bus._id || bus.id;
+                pollBus(busId);
+            } else {
+                document.getElementById("statusBox").innerHTML = 
+                    '<div class="card"><p class="no-data">No bus assigned to this route yet.</p></div>';
+            }
+        } catch (error) {
+            console.error("Error finding bus:", error);
+            document.getElementById("statusBox").innerHTML = 
+                '<div class="card"><p class="no-data">No bus assigned to this route yet.</p></div>';
+        }
+    } catch (error) {
+        console.error("Error loading route:", error);
+        document.getElementById("routeBox").innerHTML = 
+            '<div class="card"><p class="error-msg">Error loading route information. Please try again.</p></div>';
+    }
+}
+
+async function pollBus(busId) {
+    // Load immediately
+    updateBusStatus(busId);
+    
+    // Then poll every 3 seconds
+    setInterval(() => {
+        updateBusStatus(busId);
+    }, 3000);
+}
+
+async function updateBusStatus(busId) {
+    try {
+        const status = await api("/buses/" + busId + "/status");
+        const bus = await api("/buses/" + busId);
+        
+        const currentStop = status.currentStop || 'Not set';
+        const nextStop = status.nextStop || 'Last Stop';
+        const busNumber = bus.busNumber || 'N/A';
+        
+        let statusHtml = `
+        <div class='card'>
+            <div class="info-header">
+                <h3>🚌 Live Bus Status</h3>
+            </div>
+            <div class="info-content">
+                <div class="status-item">
+                    <strong>Bus Number:</strong> ${busNumber}
+                </div>
+                <div class="status-item">
+                    <strong>Current Stop:</strong> <span class="highlight">${currentStop}</span>
+                </div>
+                <div class="status-item">
+                    <strong>Next Stop:</strong> ${nextStop}
+                </div>
+                <div class="status-item">
+                    <strong>Last Updated:</strong> ${new Date().toLocaleTimeString()}
+                </div>
+            </div>
+        </div>`;
+
+        document.getElementById("statusBox").innerHTML = statusHtml;
+    } catch (error) {
+        console.error("Error loading bus status:", error);
+        document.getElementById("statusBox").innerHTML = 
+            '<div class="card"><p class="error-msg">Error loading bus status. Please try again.</p></div>';
+    }
+}
+</script>
+
+</body>
+</html>
